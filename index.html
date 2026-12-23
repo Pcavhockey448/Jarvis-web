@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121922" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JARVIS" />
+  <link rel="manifest" href="manifest.json" />
+  <title>JARVIS — Local Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="orb" id="status-orb" data-status="idle"></div>
+        <div>
+          <h1>JARVIS</h1>
+          <div class="header-meta">
+            <span class="status-badge" id="status-badge" data-status="idle">Idle</span>
+            <span class="timer-badge" id="header-timer-badge" hidden aria-live="off">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-switch">
+          <label class="switch-label" for="voice-toggle" id="voice-label">Voice On</label>
+          <label class="switch">
+            <input type="checkbox" id="voice-toggle" checked aria-label="Toggle voice replies" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="mode-switch">
+          <label class="switch-label" for="mode-toggle" id="mode-label">Instant Offline</label>
+          <label class="switch">
+            <input type="checkbox" id="mode-toggle" aria-label="Toggle between Instant Offline Mode and Local Browser AI" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collapsible Memory Drawer -->
+    <section class="drawer">
+      <button
+        type="button"
+        id="memory-toggle-btn"
+        class="drawer-toggle-btn"
+        aria-expanded="false"
+        aria-controls="memory-panel"
+      >
+        <span>Memory (<span id="memory-count">0</span>)</span>
+        <span id="memory-chevron">▸</span>
+      </button>
+
+      <div id="memory-panel" class="drawer-panel" hidden>
+        <div class="drawer-actions">
+          <span class="drawer-hint">Save with <code>remember: your note</code></span>
+          <button type="button" id="clear-memory-btn" class="danger-btn">Clear All</button>
+        </div>
+        <ul id="memory-list" class="drawer-list"></ul>
+      </div>
+    </section>
+
+    <!-- Collapsible Drafts Drawer -->
+    <section class="drawer">
+      <button
+        type="button"
+        id="drafts-toggle-btn"
+        class="drawer-toggle-btn"
+        aria-expanded="false"
+        aria-controls="drafts-panel"
+      >
+        <span>Drafts (<span id="drafts-count">0</span>)</span>
+        <span id="drafts-chevron">▸</span>
+      </button>
+
+      <div id="drafts-panel" class="drawer-panel" hidden>
+        <div class="drawer-actions">
+          <span class="drawer-hint">Ask to draft an email, message, checklist, or daily plan</span>
+          <button type="button" id="clear-drafts-btn" class="danger-btn">Clear All</button>
+        </div>
+        <ul id="drafts-list" class="drawer-list"></ul>
+      </div>
+    </section>
+
+    <div class="progress-banner" id="progress-banner" hidden>
+      <div class="progress-text">
+        <span id="progress-label">Preparing local model...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <main class="chat-area" id="chat-area" aria-live="polite">
+      <!-- Messages & guarded draft preview cards rendered by app.js -->
+    </main>
+
+    <footer class="composer-wrap">
+      <!-- Compact inline Timer picker & controls -->
+      <div class="timer-popover" id="timer-popover" hidden>
+        <div class="timer-presets" role="group" aria-label="Timer duration presets">
+          <button type="button" class="timer-preset-btn" data-minutes="1">1m</button>
+          <button type="button" class="timer-preset-btn" data-minutes="5">5m</button>
+          <button type="button" class="timer-preset-btn" data-minutes="10">10m</button>
+          <button type="button" class="timer-preset-btn" data-minutes="15">15m</button>
+          <button type="button" class="timer-preset-btn" data-minutes="25">25m</button>
+        </div>
+        <div class="timer-controls">
+          <button type="button" id="timer-pause-btn" class="mini-btn" disabled>Pause</button>
+          <button type="button" id="timer-reset-btn" class="mini-btn danger" disabled>Reset</button>
+        </div>
+      </div>
+
+      <!-- Single-row, horizontally scrollable quick-action bar -->
+      <div class="quick-actions" id="quick-actions" role="toolbar" aria-label="Quick actions">
+        <!-- Rendered dynamically by app.js with "+ Edit" pinned at the end -->
+      </div>
+
+      <div class="voice-bar">
+        <button type="button" id="mic-btn" class="mic-btn" aria-label="Speak to JARVIS">
+          <span class="mic-icon">🎤</span>
+          <span id="mic-label">Tap to Speak</span>
+        </button>
+        <button type="button" id="stop-btn" class="stop-btn" hidden aria-label="Stop speaking">
+          Stop
+        </button>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <textarea
+          id="user-input"
+          rows="1"
+          placeholder="Message JARVIS... (e.g., 'draft daily plan' or 'remember: Call Alex')"
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="send-btn" aria-label="Send message">
+          Send
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- Quick-Action Editor Modal / Sheet -->
+  <div class="qa-modal-backdrop" id="qa-modal-backdrop" hidden>
+    <div
+      class="qa-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qa-modal-title"
+    >
+      <div class="qa-modal-header">
+        <h2 id="qa-modal-title">Quick Actions</h2>
+        <button type="button" id="qa-modal-close" class="mini-btn" aria-label="Close editor">Done</button>
+      </div>
+
+      <div class="qa-modal-body">
+        <section class="qa-section">
+          <h3 class="qa-section-title">Built-in Actions (Read-Only)</h3>
+          <ul class="qa-editor-list" id="qa-builtin-list"></ul>
+        </section>
+
+        <section class="qa-section">
+          <div class="qa-section-row">
+            <h3 class="qa-section-title">Custom Actions</h3>
+            <button type="button" id="qa-new-btn" class="mini-btn accent">New Button</button>
+          </div>
+          <ul class="qa-editor-list" id="qa-custom-list"></ul>
+        </section>
+
+        <form class="qa-form" id="qa-form">
+          <h3 class="qa-section-title" id="qa-form-title">Add Custom Button</h3>
+
+          <label class="qa-field">
+            <span>Label (max 20 chars)</span>
+            <input
+              type="text"
+              id="qa-label-input"
+              maxlength="20"
+              placeholder="e.g., Standup Note"
+              required
+            />
+          </label>
+
+          <label class="qa-field">
+            <span>Action Type</span>
+            <select id="qa-type-input">
+              <option value="send">send — Submit immediately to chat</option>
+              <option value="insert">insert — Place in input &amp; focus</option>
+              <option value="draft">draft — Open guarded draft preview</option>
+            </select>
+          </label>
+
+          <label class="qa-field">
+            <span>Content</span>
+            <textarea
+              id="qa-content-input"
+              rows="3"
+              placeholder="Prompt, prefix, or draft template text..."
+              required
+            ></textarea>
+          </label>
+
+          <div class="qa-form-actions">
+            <button type="submit" id="qa-save-btn" class="confirm-draft-btn">Save Button</button>
+            <button type="button" id="qa-cancel-edit-btn" class="discard-draft-btn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
