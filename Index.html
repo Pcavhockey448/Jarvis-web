@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JARVIS — Local Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="orb" id="status-orb" data-status="idle"></div>
+        <div>
+          <h1>JARVIS</h1>
+          <span class="status-badge" id="status-badge" data-status="idle">Idle</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-switch">
+          <label class="switch-label" for="voice-toggle" id="voice-label">Voice On</label>
+          <label class="switch">
+            <input type="checkbox" id="voice-toggle" checked aria-label="Toggle voice replies" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="mode-switch">
+          <label class="switch-label" for="mode-toggle" id="mode-label">Instant Offline</label>
+          <label class="switch">
+            <input type="checkbox" id="mode-toggle" aria-label="Toggle between Instant Offline Mode and Local Browser AI" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collapsible Memory Drawer -->
+    <section class="memory-drawer">
+      <button
+        type="button"
+        id="memory-toggle-btn"
+        class="memory-toggle-btn"
+        aria-expanded="false"
+        aria-controls="memory-panel"
+      >
+        <span>Memory (<span id="memory-count">0</span>)</span>
+        <span id="memory-chevron">▸</span>
+      </button>
+
+      <div id="memory-panel" class="memory-panel" hidden>
+        <div class="memory-actions">
+          <span class="memory-hint">Save with <code>remember: your note</code></span>
+          <button type="button" id="clear-memory-btn" class="memory-clear-btn">Clear All</button>
+        </div>
+        <ul id="memory-list" class="memory-list">
+          <!-- Memory items rendered by app.js -->
+        </ul>
+      </div>
+    </section>
+
+    <div class="progress-banner" id="progress-banner" hidden>
+      <div class="progress-text">
+        <span id="progress-label">Preparing local model...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <main class="chat-area" id="chat-area" aria-live="polite">
+      <!-- Messages rendered by app.js -->
+    </main>
+
+    <footer class="composer-wrap">
+      <div class="voice-bar">
+        <button type="button" id="mic-btn" class="mic-btn" aria-label="Speak to JARVIS">
+          <span class="mic-icon">🎤</span>
+          <span id="mic-label">Tap to Speak</span>
+        </button>
+        <button type="button" id="stop-btn" class="stop-btn" hidden aria-label="Stop speaking">
+          Stop
+        </button>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <textarea
+          id="user-input"
+          rows="1"
+          placeholder="Message JARVIS... (e.g., 'remember: Dentist Friday at 2pm')"
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="send-btn" aria-label="Send message">
+          Send
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
