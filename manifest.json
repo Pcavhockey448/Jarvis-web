@@ -1,0 +1,10 @@
+{
+  "name": "JARVIS",
+  "short_name": "JARVIS",
+  "description": "Zero-backend local browser assistant",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f14",
+  "theme_color": "#121922",
+  "orientation": "portrait"
+}
